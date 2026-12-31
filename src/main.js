@@ -29,6 +29,10 @@ const STR = {
     muscleFilter: 'تصفية بالعضلة', allMuscles: 'كل العضلات',
     loadingCatalog: 'جارٍ تحميل كتالوج الحركات…',
     saveEx: 'حفظ التمرين', saveNoMove: 'حفظ بدون حركة',
+    previewMove: 'معاينة الحركة', previewTitle: 'معاينة الحركة',
+    previewHint: 'اختر حركة من القائمة عشان تفعّل المعاينة قبل الحفظ.',
+    previewReady: (name) => `الحركة المختارة: ${name} — عاينها قبل ما تحفظ.`,
+    cancelExit: 'إلغاء والخروج', backToAdd: 'رجوع للإضافة',
     noMatch: 'ما لقينا حركة مطابقة. جرّب كلمة ثانية أو احفظه بدون حركة.',
     catalogFail: 'ما قدرنا نحمّل كتالوج الحركات. تأكد من الاتصال، أو احفظ التمرين بدون حركة وأضفها لاحقًا.',
     loadingMove: 'جارٍ تحميل الحركة…', pause: 'إيقاف', play: 'تشغيل', speed: 'السرعة',
@@ -63,6 +67,10 @@ const STR = {
     muscleFilter: 'Filter by muscle', allMuscles: 'All muscles',
     loadingCatalog: 'Loading the movement catalog…',
     saveEx: 'Save exercise', saveNoMove: 'Save without movement',
+    previewMove: 'Preview movement', previewTitle: 'Movement preview',
+    previewHint: 'Choose a movement from the list to enable the preview before saving.',
+    previewReady: (name) => `Selected: ${name} — preview it before you save.`,
+    cancelExit: 'Cancel & exit', backToAdd: 'Back to adding',
     noMatch: 'No matching movement found. Try another word, or save it without a movement.',
     catalogFail: 'Could not load the movement catalog. Check your connection, or save the exercise without a movement and add it later.',
     loadingMove: 'Loading the movement…', pause: 'Pause', play: 'Play', speed: 'Speed',
@@ -125,6 +133,7 @@ const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 let view = { name: 'week' }
 let player = null
 let catalog = null
+let previewCleanup = null // يوقف مشغّل المعاينة عند إغلاق المودال بأي طريقة
 
 function go(next) { view = next; render(); window.scrollTo(0, 0) }
 backBtn.onclick = () => go(view.name === 'exercise' ? { name: 'day', day: view.day } : { name: 'week' })
@@ -257,32 +266,80 @@ function openModal(title, html) {
   document.getElementById('modalBody').innerHTML = html
   document.getElementById('modal').classList.remove('hidden')
 }
-const closeModal = () => document.getElementById('modal').classList.add('hidden')
+const closeModal = () => {
+  previewCleanup?.()
+  previewCleanup = null
+  document.getElementById('modal').classList.add('hidden')
+}
 document.getElementById('modalClose').onclick = closeModal
 document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal() })
 
 async function openAddExercise(dayId) {
+  const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>'
   openModal(t('addExTitle'), `
-    <div class="field">
-      <label for="exName">${t('exNameLabel')}</label>
-      <input id="exName" placeholder="${esc(t('exNamePh'))}">
+    <div id="addFormPane">
+      <div class="field">
+        <label for="exName">${t('exNameLabel')}</label>
+        <input id="exName" placeholder="${esc(t('exNamePh'))}">
+      </div>
+      <div class="field">
+        <label for="exSearch">${t('searchLabel')}</label>
+        <input id="exSearch" type="search" placeholder="bench press" dir="ltr" style="text-align:left">
+      </div>
+      <div class="field">
+        <label for="exMuscle">${t('muscleFilter')}</label>
+        <select id="exMuscle"><option value="">${t('allMuscles')}</option></select>
+      </div>
+      <div id="exResults" class="results"><p class="muted">${t('loadingCatalog')}</p></div>
+      <div class="sheet-actions">
+        <p class="action-hint" id="previewHint">${t('previewHint')}</p>
+        <button class="btn preview block" id="exPreview" disabled>${EYE}${t('previewMove')}</button>
+        <div class="action-row">
+          <button class="btn block" id="exSave">${t('saveNoMove')}</button>
+          <button class="btn ghost block" id="exCancel">${t('cancelExit')}</button>
+        </div>
+      </div>
     </div>
-    <div class="field">
-      <label for="exSearch">${t('searchLabel')}</label>
-      <input id="exSearch" type="search" placeholder="bench press" dir="ltr" style="text-align:left">
-    </div>
-    <div class="field">
-      <label for="exMuscle">${t('muscleFilter')}</label>
-      <select id="exMuscle"><option value="">${t('allMuscles')}</option></select>
-    </div>
-    <div id="exResults" class="results"><p class="muted">${t('loadingCatalog')}</p></div>
-    <div class="stack sheet-actions">
-      <button class="btn block" id="exSave" disabled>${t('saveEx')}</button>
-      <button class="btn secondary block" id="exSaveNoMove">${t('saveNoMove')}</button>
+    <div id="previewPane" class="hidden">
+      <div class="preview-head">
+        <div class="en" dir="ltr" id="previewName"></div>
+        <div class="mus" id="previewMuscles"></div>
+      </div>
+      <div class="player-wrap preview-wrap">
+        <canvas id="previewCanvas"></canvas>
+        <div class="player-msg" id="previewMsg"><span class="spinner" aria-hidden="true"></span><span>${t('loadingMove')}</span></div>
+      </div>
+      <div class="controls">
+        <button class="btn secondary" id="previewPlayBtn">${t('pause')}</button>
+        <select id="previewSpeedSel" aria-label="${esc(t('speed'))}">
+          <option value="0.5">${t('speed')} 0.5×</option><option value="1" selected>${t('speed')} 1×</option>
+          <option value="1.5">${t('speed')} 1.5×</option><option value="2">${t('speed')} 2×</option>
+        </select>
+      </div>
+      <p class="muted drag-hint">${t('dragHint')}</p>
+      <div class="action-row preview-actions">
+        <button class="btn block" id="previewSave">${t('saveEx')}</button>
+        <button class="btn secondary block" id="previewBack">${t('backToAdd')}</button>
+      </div>
     </div>`)
   let picked = null
+  let previewPlayer = null
+  let previewToken = 0
   const nameInput = document.getElementById('exName')
   const saveBtn = document.getElementById('exSave')
+  const previewBtn = document.getElementById('exPreview')
+  const previewHint = document.getElementById('previewHint')
+  const formPane = document.getElementById('addFormPane')
+  const previewPane = document.getElementById('previewPane')
+  const sheet = document.querySelector('#modal .sheet')
+
+  const stopPreview = () => {
+    previewToken++
+    previewPlayer?.dispose()
+    previewPlayer = null
+  }
+  previewCleanup = stopPreview
+
   const doSave = (entry) => {
     const name = nameInput.value.trim() || (entry ? entry.name : '')
     if (!name) { nameInput.focus(); return }
@@ -294,10 +351,69 @@ async function openAddExercise(dayId) {
     })
     save(); closeModal(); renderDay(dayId)
   }
-  document.getElementById('exSaveNoMove').onclick = () => doSave(null)
   saveBtn.onclick = () => doSave(picked)
+  document.getElementById('exCancel').onclick = closeModal
+  document.getElementById('previewSave').onclick = () => doSave(picked)
+
+  const backToForm = () => {
+    stopPreview()
+    previewPane.classList.add('hidden')
+    formPane.classList.remove('hidden')
+    document.getElementById('modalTitle').textContent = t('addExTitle')
+    sheet.scrollTop = 0
+  }
+  document.getElementById('previewBack').onclick = backToForm
+
+  const startPreview = async () => {
+    if (!picked) return
+    const token = ++previewToken
+    const canvas = document.getElementById('previewCanvas')
+    const msg = document.getElementById('previewMsg')
+    const playBtn = document.getElementById('previewPlayBtn')
+    const speedSel = document.getElementById('previewSpeedSel')
+    msg.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${t('loadingMove')}</span>`
+    msg.classList.remove('hidden')
+    playBtn.textContent = t('pause')
+    try {
+      previewPlayer?.dispose()
+      previewPlayer = new ExercisePlayer(canvas, { data: DATA_BASE, accent: 0x03d173 })
+      const ok = await previewPlayer.load(picked.id, state.sex, picked.muscles.map((m) => m.share))
+      if (token !== previewToken) return // رجع/أغلق أثناء التحميل
+      if (!ok) throw new Error('preview load failed')
+      msg.classList.add('hidden')
+      playBtn.onclick = () => {
+        if (!previewPlayer) return
+        if (previewPlayer.playing) { previewPlayer.pause(); playBtn.textContent = t('play') }
+        else { previewPlayer.play(); playBtn.textContent = t('pause') }
+      }
+      previewPlayer.speed = parseFloat(speedSel.value)
+      speedSel.onchange = (e) => { if (previewPlayer) previewPlayer.speed = parseFloat(e.target.value) }
+    } catch (err) {
+      if (token !== previewToken) return
+      console.error(err)
+      msg.innerHTML = `<span>${t('moveFail')}</span>
+        <button class="btn small" id="previewRetryBtn">${t('retry')}</button>`
+      msg.classList.remove('hidden')
+      document.getElementById('previewRetryBtn').onclick = startPreview
+    }
+  }
+
+  previewBtn.onclick = () => {
+    if (!picked) return
+    document.getElementById('previewName').textContent = picked.name
+    document.getElementById('previewMuscles').textContent =
+      picked.muscles.map((m) => muscleName(m.name)).join(' · ')
+    formPane.classList.add('hidden')
+    previewPane.classList.remove('hidden')
+    document.getElementById('modalTitle').textContent = t('previewTitle')
+    sheet.scrollTop = 0
+    startPreview()
+  }
+
   try {
     const items = await loadCatalog()
+    // قد يكون المودال أُغلق أثناء تحميل الكتالوج.
+    if (!document.getElementById('exResults')) return
     const muscleSel = document.getElementById('exMuscle')
     ;[...new Set(items.flatMap((e) => e.muscles.map((m) => m.name)))].sort()
       .forEach((m) => muscleSel.insertAdjacentHTML('beforeend', `<option value="${esc(m)}">${esc(muscleName(m))}</option>`))
@@ -316,7 +432,10 @@ async function openAddExercise(dayId) {
       results.querySelectorAll('[data-id]').forEach((el) => (el.onclick = () => {
         picked = items.find((e) => e.id === el.dataset.id)
         if (!nameInput.value.trim()) nameInput.value = picked.name
-        saveBtn.disabled = false
+        previewBtn.disabled = false
+        previewHint.textContent = t('previewReady', picked.name)
+        previewHint.classList.add('ready')
+        saveBtn.textContent = t('saveEx')
         draw()
       }))
     }
@@ -324,7 +443,9 @@ async function openAddExercise(dayId) {
     muscleSel.onchange = draw
     draw()
   } catch {
-    document.getElementById('exResults').innerHTML = `<p class="muted">${t('catalogFail')}</p>`
+    const results = document.getElementById('exResults')
+    if (results) results.innerHTML = `<p class="muted">${t('catalogFail')}</p>`
+    previewHint.textContent = t('catalogFail')
   }
 }
 
