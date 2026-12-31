@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تماريني ثلاثية الأبعاد</title>
+<meta name="description" content="تطبيق عربي بسيط لجدول التمارين مع الحركة ثلاثية الأبعاد وتسجيل الجولات والأوزان على جهازك">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="backBtn" class="icon-btn hidden" aria-label="رجوع">→</button>
+  <h1 id="pageTitle">تماريني</h1>
+</header>
+<main id="app"></main>
+<footer class="foot">الحركات ثلاثية الأبعاد من مشروع <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit 3D Exercises</a> (MIT) · بياناتك محفوظة على جهازك فقط</footer>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="modalTitle"></h2><button id="modalClose" class="icon-btn" aria-label="إغلاق">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<script src="dist/app.js"></script>
+</body>
+</html>
