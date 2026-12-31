@@ -4,12 +4,74 @@ import { ExercisePlayer } from './player/index.ts'
 const DATA_BASE = 'https://raw.githubusercontent.com/cihataykas/talktofit-3d-exercises/main/data'
 const STORE_KEY = 'fit-track-3d-arabic:v1'
 
-const DAYS = [
-  ['sat', 'السبت'], ['sun', 'الأحد'], ['mon', 'الاثنين'], ['tue', 'الثلاثاء'],
-  ['wed', 'الأربعاء'], ['thu', 'الخميس'], ['fri', 'الجمعة'],
-]
+const DAY_IDS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri']
 // getDay(): 0=الأحد … 6=السبت
 const TODAY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()]
+
+const STR = {
+  ar: {
+    appTitle: 'تماريني', docTitle: 'تماريني ثلاثية الأبعاد', back: 'رجوع', close: 'إغلاق',
+    male: 'رجل', female: 'امرأة', bodyLabel: 'جسم الحركة',
+    footer: 'الحركات ثلاثية الأبعاد من مشروع <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit 3D Exercises</a> (MIT) · بياناتك محفوظة على جهازك فقط',
+    days: { sat: 'السبت', sun: 'الأحد', mon: 'الاثنين', tue: 'الثلاثاء', wed: 'الأربعاء', thu: 'الخميس', fri: 'الجمعة' },
+    today: 'اليوم', rest: 'راحة', restDay: 'يوم راحة',
+    exCount: (n) => `${n} تمرين`, noExYet: 'ما فيه تمارين بعد',
+    weekHint: 'اضغط أي يوم عشان تسمّيه وتضيف تمارينه.',
+    dayTitleLabel: 'اسم اليوم (مثل: صدر وتراي)', dayTitlePh: 'بدون اسم',
+    exercises: 'التمارين', withMove: 'مع حركة ثلاثية الأبعاد', noMove: 'بدون حركة',
+    lastTime: 'آخر مرة', kg: 'كجم',
+    noExDay: 'ما أضفت تمارين لهذا اليوم بعد.', addEx: '+ إضافة تمرين',
+    addExTitle: 'إضافة تمرين', exNameLabel: 'اسم التمرين عندك', exNamePh: 'مثل: بنش برس',
+    searchLabel: 'ابحث عن حركته ثلاثية الأبعاد (بالإنجليزي)',
+    muscleFilter: 'تصفية بالعضلة', allMuscles: 'كل العضلات',
+    loadingCatalog: 'جارٍ تحميل كتالوج الحركات…',
+    saveEx: 'حفظ التمرين', saveNoMove: 'حفظ بدون حركة',
+    noMatch: 'ما لقينا حركة مطابقة. جرّب كلمة ثانية أو احفظه بدون حركة.',
+    catalogFail: 'ما قدرنا نحمّل كتالوج الحركات. تأكد من الاتصال، أو احفظ التمرين بدون حركة وأضفها لاحقًا.',
+    loadingMove: 'جارٍ تحميل الحركة…', pause: 'إيقاف', play: 'تشغيل', speed: 'السرعة',
+    goodForm: 'الأداء الصحيح', mistake: 'خطأ', dragHint: 'اسحب على المجسّم عشان تدوّره.',
+    exNoMove: 'هذا التمرين بدون حركة ثلاثية الأبعاد.',
+    logSetTitle: 'تسجيل جولة', weight: 'الوزن (كجم)', reps: 'التكرارات',
+    logSet: (n) => `سجّل الجولة ${n}`, todaySets: 'جولات اليوم',
+    set: (n) => `جولة ${n}`, delSet: 'حذف الجولة', noSetsToday: 'ما سجّلت جولات اليوم بعد.',
+    lastTimeOn: (d) => `آخر مرة (${d})`, history: 'السجل',
+    delEx: 'حذف هذا التمرين من الجدول',
+    delExConfirm: (name) => `حذف «${name}» من الجدول؟ سجلّه بيبقى محفوظ على جهازك.`,
+    moveFail: 'ما قدرت الحركة تتحمّل. تأكد من الاتصال وحاول مرة ثانية.', retry: 'إعادة المحاولة',
+    dateLocale: 'ar-SA',
+  },
+  en: {
+    appTitle: 'My Workouts', docTitle: 'My 3D Workouts', back: 'Back', close: 'Close',
+    male: 'Male', female: 'Female', bodyLabel: 'Movement body',
+    footer: '3D movements from the <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit 3D Exercises</a> project (MIT) · Your data is stored only on your device',
+    days: { sat: 'Saturday', sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday' },
+    today: 'Today', rest: 'Rest', restDay: 'Rest day',
+    exCount: (n) => `${n} exercise${n === 1 ? '' : 's'}`, noExYet: 'No exercises yet',
+    weekHint: 'Tap any day to name it and add its exercises.',
+    dayTitleLabel: 'Day name (e.g. Chest & Triceps)', dayTitlePh: 'No name',
+    exercises: 'Exercises', withMove: 'With 3D movement', noMove: 'No movement',
+    lastTime: 'Last time', kg: 'kg',
+    noExDay: 'You have not added exercises to this day yet.', addEx: '+ Add exercise',
+    addExTitle: 'Add exercise', exNameLabel: 'Your name for the exercise', exNamePh: 'e.g. Bench press',
+    searchLabel: 'Search for its 3D movement',
+    muscleFilter: 'Filter by muscle', allMuscles: 'All muscles',
+    loadingCatalog: 'Loading the movement catalog…',
+    saveEx: 'Save exercise', saveNoMove: 'Save without movement',
+    noMatch: 'No matching movement found. Try another word, or save it without a movement.',
+    catalogFail: 'Could not load the movement catalog. Check your connection, or save the exercise without a movement and add it later.',
+    loadingMove: 'Loading the movement…', pause: 'Pause', play: 'Play', speed: 'Speed',
+    goodForm: 'Correct form', mistake: 'Mistake', dragHint: 'Drag on the figure to rotate it.',
+    exNoMove: 'This exercise has no 3D movement.',
+    logSetTitle: 'Log a set', weight: 'Weight (kg)', reps: 'Reps',
+    logSet: (n) => `Log set ${n}`, todaySets: "Today's sets",
+    set: (n) => `Set ${n}`, delSet: 'Delete set', noSetsToday: 'No sets logged today yet.',
+    lastTimeOn: (d) => `Last time (${d})`, history: 'History',
+    delEx: 'Delete this exercise from the schedule',
+    delExConfirm: (name) => `Delete “${name}” from the schedule? Its log stays saved on your device.`,
+    moveFail: 'The movement could not load. Check your connection and try again.', retry: 'Retry',
+    dateLocale: 'en-US',
+  },
+}
 
 const MUSCLES_AR = {
   Chest: 'صدر', Lats: 'ظهر عريض', 'Upper Back': 'ظهر علوي', 'Lower Back': 'أسفل الظهر',
@@ -19,25 +81,38 @@ const MUSCLES_AR = {
   Calves: 'بطات', Adductors: 'ضامة', Abductors: 'مبعدة', 'Hip Flexors': 'ثنيات الورك',
   Neck: 'رقبة', Obliques: 'خواصر', Tibialis: 'ساق أمامية',
 }
-const muscleAr = (name) => MUSCLES_AR[name] || name
 
 const blankState = () => ({
-  days: Object.fromEntries(DAYS.map(([id]) => [id, { title: '', rest: false, exercises: [] }])),
+  days: Object.fromEntries(DAY_IDS.map((id) => [id, { title: '', rest: false, exercises: [] }])),
   logs: {}, // exerciseId -> [{at: ISO, weight, reps}]
+  lang: null, // null = لم يختر اللغة بعد (تظهر شاشة الاختيار أول مرة)
+  sex: 'male', // جسم الحركة ثلاثية الأبعاد: 'male' | 'female'
 })
 let state = blankState()
 try {
   const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null')
   if (saved && saved.days) state = { ...blankState(), ...saved }
 } catch { /* بداية نظيفة */ }
+if (!['ar', 'en'].includes(state.lang)) state.lang = null
+if (!['male', 'female'].includes(state.sex)) state.sex = 'male'
 const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state))
+
+// قبل اختيار اللغة نعرض العربية خلف شاشة الاختيار.
+const lang = () => state.lang || 'ar'
+const t = (key, ...args) => {
+  const v = STR[lang()][key]
+  return typeof v === 'function' ? v(...args) : v
+}
+const muscleName = (name) => (lang() === 'ar' ? MUSCLES_AR[name] || name : name)
+const dayName = (id) => STR[lang()].days[id]
 
 const app = document.getElementById('app')
 const titleEl = document.getElementById('pageTitle')
 const backBtn = document.getElementById('backBtn')
+const langBtn = document.getElementById('langBtn')
+const sexBtns = document.querySelectorAll('[data-sex]')
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const uid = () => Math.random().toString(36).slice(2, 10)
-const dayName = (id) => DAYS.find(([d]) => d === id)[1]
 
 let view = { name: 'week' }
 let player = null
@@ -45,6 +120,49 @@ let catalog = null
 
 function go(next) { view = next; render(); window.scrollTo(0, 0) }
 backBtn.onclick = () => go(view.name === 'exercise' ? { name: 'day', day: view.day } : { name: 'week' })
+
+/* ---------- اللغة والجسم (الهيدر + أول فتح) ---------- */
+function applyChrome() {
+  const l = lang()
+  document.documentElement.lang = l
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'
+  document.title = t('docTitle')
+  backBtn.setAttribute('aria-label', t('back'))
+  backBtn.textContent = l === 'ar' ? '→' : '←'
+  document.getElementById('modalClose').setAttribute('aria-label', t('close'))
+  document.getElementById('foot').innerHTML = t('footer')
+  langBtn.textContent = l === 'ar' ? 'English' : 'العربية'
+  langBtn.setAttribute('aria-label', l === 'ar' ? 'Switch to English' : 'التبديل إلى العربية')
+  document.getElementById('sexToggle').setAttribute('aria-label', t('bodyLabel'))
+  sexBtns.forEach((b) => {
+    b.textContent = t(b.dataset.sex)
+    b.classList.toggle('on', state.sex === b.dataset.sex)
+    b.setAttribute('aria-pressed', String(state.sex === b.dataset.sex))
+  })
+}
+
+function setLang(l) {
+  state.lang = l
+  save()
+  document.getElementById('langGate').classList.add('hidden')
+  closeModal()
+  applyChrome()
+  render()
+}
+langBtn.onclick = () => setLang(lang() === 'ar' ? 'en' : 'ar')
+document.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => setLang(b.dataset.lang)))
+
+sexBtns.forEach((b) => (b.onclick = () => {
+  if (state.sex === b.dataset.sex) return
+  state.sex = b.dataset.sex
+  save()
+  applyChrome()
+  // إن كان تمرين بحركة مفتوحًا، أعد تحميل حركته بالجسم الجديد.
+  if (view.name === 'exercise') {
+    const ex = state.days[view.day].exercises.find((e) => e.id === view.exId)
+    if (ex?.catalogId) startPlayer(ex)
+  }
+}))
 
 function render() {
   backBtn.classList.toggle('hidden', view.name === 'week')
@@ -55,15 +173,15 @@ function render() {
 
 /* ---------- الأسبوع ---------- */
 function renderWeek() {
-  titleEl.textContent = 'تماريني'
-  app.innerHTML = DAYS.map(([id, name]) => {
+  titleEl.textContent = t('appTitle')
+  app.innerHTML = DAY_IDS.map((id) => {
     const d = state.days[id]
-    const sub = d.rest ? 'يوم راحة' : d.exercises.length ? `${d.exercises.length} تمرين` : 'ما فيه تمارين بعد'
+    const sub = d.rest ? t('restDay') : d.exercises.length ? t('exCount', d.exercises.length) : t('noExYet')
     return `<button class="day-card ${id === TODAY ? 'today' : ''}" data-day="${id}">
-      <span class="day-name">${name}</span>${id === TODAY ? '<span class="badge">اليوم</span>' : ''}${d.rest ? '<span class="badge rest">راحة</span>' : ''}
+      <span class="day-name">${dayName(id)}</span>${id === TODAY ? `<span class="badge">${t('today')}</span>` : ''}${d.rest ? `<span class="badge rest">${t('rest')}</span>` : ''}
       <div class="day-sub">${esc(d.title) || sub}${d.title ? ` · ${sub}` : ''}</div>
     </button>`
-  }).join('') + '<p class="muted" style="text-align:center">اضغط أي يوم عشان تسمّيه وتضيف تمارينه.</p>'
+  }).join('') + `<p class="muted" style="text-align:center">${t('weekHint')}</p>`
   app.querySelectorAll('[data-day]').forEach((el) => (el.onclick = () => go({ name: 'day', day: el.dataset.day })))
 }
 
@@ -72,16 +190,16 @@ function renderDay(dayId) {
   const d = state.days[dayId]
   titleEl.textContent = dayName(dayId) + (d.title ? ` · ${d.title}` : '')
   app.innerHTML = `
-    <label for="dayTitle">اسم اليوم (مثل: صدر وتراي)</label>
-    <input id="dayTitle" value="${esc(d.title)}" placeholder="بدون اسم">
-    <div class="switch-row"><span>يوم راحة</span><input type="checkbox" id="dayRest" ${d.rest ? 'checked' : ''}></div>
-    <h2 class="section">التمارين</h2>
+    <label for="dayTitle">${t('dayTitleLabel')}</label>
+    <input id="dayTitle" value="${esc(d.title)}" placeholder="${esc(t('dayTitlePh'))}">
+    <div class="switch-row"><span>${t('restDay')}</span><input type="checkbox" id="dayRest" ${d.rest ? 'checked' : ''}></div>
+    <h2 class="section">${t('exercises')}</h2>
     ${d.exercises.length ? d.exercises.map((ex, i) => `
       <button class="ex-card" data-ex="${ex.id}">
         <span class="day-name">${i + 1}. ${esc(ex.name)}</span>
-        <div class="day-sub">${ex.catalogId ? 'مع حركة ثلاثية الأبعاد' : 'بدون حركة'}${lastLogText(ex.id) ? ` · آخر مرة: ${lastLogText(ex.id)}` : ''}</div>
-      </button>`).join('') : '<div class="empty">ما أضفت تمارين لهذا اليوم بعد.</div>'}
-    <button class="btn block" id="addEx">+ إضافة تمرين</button>`
+        <div class="day-sub">${ex.catalogId ? t('withMove') : t('noMove')}${lastLogText(ex.id) ? ` · ${t('lastTime')}: ${lastLogText(ex.id)}` : ''}</div>
+      </button>`).join('') : `<div class="empty">${t('noExDay')}</div>`}
+    <button class="btn block" id="addEx">${t('addEx')}</button>`
   document.getElementById('dayTitle').onchange = (e) => { d.title = e.target.value.trim(); save(); renderDay(dayId) }
   document.getElementById('dayRest').onchange = (e) => { d.rest = e.target.checked; save() }
   app.querySelectorAll('[data-ex]').forEach((el) => (el.onclick = () => go({ name: 'exercise', day: dayId, exId: el.dataset.ex })))
@@ -107,16 +225,16 @@ document.getElementById('modalClose').onclick = closeModal
 document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal() })
 
 async function openAddExercise(dayId) {
-  openModal('إضافة تمرين', `
-    <label for="exName">اسم التمرين عندك</label>
-    <input id="exName" placeholder="مثل: بنش برس">
-    <label for="exSearch">ابحث عن حركته ثلاثية الأبعاد (بالإنجليزي)</label>
+  openModal(t('addExTitle'), `
+    <label for="exName">${t('exNameLabel')}</label>
+    <input id="exName" placeholder="${esc(t('exNamePh'))}">
+    <label for="exSearch">${t('searchLabel')}</label>
     <input id="exSearch" placeholder="bench press" dir="ltr" style="text-align:left">
-    <label for="exMuscle">تصفية بالعضلة</label>
-    <select id="exMuscle"><option value="">كل العضلات</option></select>
-    <div id="exResults" style="margin-top:14px"><p class="muted">جارٍ تحميل كتالوج الحركات…</p></div>
-    <button class="btn block" id="exSave" disabled>حفظ التمرين</button>
-    <button class="btn secondary block" id="exSaveNoMove">حفظ بدون حركة</button>`)
+    <label for="exMuscle">${t('muscleFilter')}</label>
+    <select id="exMuscle"><option value="">${t('allMuscles')}</option></select>
+    <div id="exResults" style="margin-top:14px"><p class="muted">${t('loadingCatalog')}</p></div>
+    <button class="btn block" id="exSave" disabled>${t('saveEx')}</button>
+    <button class="btn secondary block" id="exSaveNoMove">${t('saveNoMove')}</button>`)
   let picked = null
   const nameInput = document.getElementById('exName')
   const saveBtn = document.getElementById('exSave')
@@ -137,7 +255,7 @@ async function openAddExercise(dayId) {
     const items = await loadCatalog()
     const muscleSel = document.getElementById('exMuscle')
     ;[...new Set(items.flatMap((e) => e.muscles.map((m) => m.name)))].sort()
-      .forEach((m) => muscleSel.insertAdjacentHTML('beforeend', `<option value="${esc(m)}">${muscleAr(m)}</option>`))
+      .forEach((m) => muscleSel.insertAdjacentHTML('beforeend', `<option value="${esc(m)}">${esc(muscleName(m))}</option>`))
     const results = document.getElementById('exResults')
     const draw = () => {
       const q = document.getElementById('exSearch').value.trim().toLowerCase()
@@ -148,8 +266,8 @@ async function openAddExercise(dayId) {
       results.innerHTML = found.length ? found.map((e) => `
         <button class="result ${picked?.id === e.id ? 'on' : ''}" data-id="${e.id}">
           <div class="en">${esc(e.name)}</div>
-          <div class="mus">${e.muscles.map((m) => muscleAr(m.name)).join(' · ')}</div>
-        </button>`).join('') : '<p class="muted">ما لقينا حركة مطابقة. جرّب كلمة ثانية أو احفظه بدون حركة.</p>'
+          <div class="mus">${e.muscles.map((m) => esc(muscleName(m.name))).join(' · ')}</div>
+        </button>`).join('') : `<p class="muted">${t('noMatch')}</p>`
       results.querySelectorAll('[data-id]').forEach((el) => (el.onclick = () => {
         picked = items.find((e) => e.id === el.dataset.id)
         if (!nameInput.value.trim()) nameInput.value = picked.name
@@ -161,7 +279,7 @@ async function openAddExercise(dayId) {
     muscleSel.onchange = draw
     draw()
   } catch {
-    document.getElementById('exResults').innerHTML = '<p class="muted">ما قدرنا نحمّل كتالوج الحركات. تأكد من الاتصال، أو احفظ التمرين بدون حركة وأضفها لاحقًا.</p>'
+    document.getElementById('exResults').innerHTML = `<p class="muted">${t('catalogFail')}</p>`
   }
 }
 
@@ -180,9 +298,9 @@ function lastLogText(exId) {
   const today = dayKey(new Date().toISOString())
   const prev = sessions(exId).find(([k]) => k !== today)
   if (!prev) return ''
-  return prev[1].map((s) => `${s.weight}كجم×${s.reps}`).join('، ')
+  return prev[1].map((s) => `${s.weight}${t('kg')}×${s.reps}`).join(lang() === 'ar' ? '، ' : ', ')
 }
-const fmtDate = (k) => new Date(k + 'T12:00:00').toLocaleDateString('ar-SA', { weekday: 'long', day: 'numeric', month: 'long' })
+const fmtDate = (k) => new Date(k + 'T12:00:00').toLocaleDateString(t('dateLocale'), { weekday: 'long', day: 'numeric', month: 'long' })
 
 /* ---------- التمرين + الحركة 3D ---------- */
 function renderExercise(dayId, exId) {
@@ -199,42 +317,42 @@ function renderExercise(dayId, exId) {
     ${ex.catalogId ? `
     <div class="player-wrap">
       <canvas id="player"></canvas>
-      <div class="player-msg" id="playerMsg"><span>جارٍ تحميل الحركة…</span></div>
+      <div class="player-msg" id="playerMsg"><span>${t('loadingMove')}</span></div>
     </div>
     <div class="controls">
-      <button class="btn secondary" id="playBtn">إيقاف</button>
-      <select id="speedSel" aria-label="السرعة">
-        <option value="0.5">سرعة ٠٫٥×</option><option value="1" selected>سرعة ١×</option>
-        <option value="1.5">سرعة ١٫٥×</option><option value="2">سرعة ٢×</option>
+      <button class="btn secondary" id="playBtn">${t('pause')}</button>
+      <select id="speedSel" aria-label="${esc(t('speed'))}">
+        <option value="0.5">${t('speed')} 0.5×</option><option value="1" selected>${t('speed')} 1×</option>
+        <option value="1.5">${t('speed')} 1.5×</option><option value="2">${t('speed')} 2×</option>
       </select>
     </div>
     ${ex.mistakes?.length ? `<div class="chips" id="mistakeChips">
-      <button class="chip on" data-mode="good">الأداء الصحيح</button>
-      ${ex.mistakes.map((m, i) => `<button class="chip bad" data-mode="${i}">خطأ: ${esc(m.label)}</button>`).join('')}
+      <button class="chip on" data-mode="good">${t('goodForm')}</button>
+      ${ex.mistakes.map((m, i) => `<button class="chip bad" data-mode="${i}">${t('mistake')}: ${esc(m.label)}</button>`).join('')}
     </div>` : ''}
-    <p class="muted">اسحب على المجسّم عشان تدوّره.</p>`
-    : '<div class="empty">هذا التمرين بدون حركة ثلاثية الأبعاد.</div>'}
+    <p class="muted">${t('dragHint')}</p>`
+    : `<div class="empty">${t('exNoMove')}</div>`}
 
-    <h2 class="section">تسجيل جولة</h2>
+    <h2 class="section">${t('logSetTitle')}</h2>
     <div class="row">
-      <div><label for="wInput">الوزن (كجم)</label><input id="wInput" type="number" inputmode="decimal" min="0" step="0.5" placeholder="60"></div>
-      <div><label for="rInput">التكرارات</label><input id="rInput" type="number" inputmode="numeric" min="1" step="1" placeholder="10"></div>
+      <div><label for="wInput">${t('weight')}</label><input id="wInput" type="number" inputmode="decimal" min="0" step="0.5" placeholder="60"></div>
+      <div><label for="rInput">${t('reps')}</label><input id="rInput" type="number" inputmode="numeric" min="1" step="1" placeholder="10"></div>
     </div>
-    <button class="btn block" id="logBtn">سجّل الجولة ${todaySets.length + 1}</button>
+    <button class="btn block" id="logBtn">${t('logSet', todaySets.length + 1)}</button>
 
-    <h2 class="section">جولات اليوم</h2>
+    <h2 class="section">${t('todaySets')}</h2>
     ${todaySets.length ? todaySets.map((s, i) => `
-      <div class="set-row"><span>جولة ${i + 1}: <b>${s.weight} كجم × ${s.reps}</b></span>
-      <button class="del" data-del="${s.at}" aria-label="حذف الجولة">✕</button></div>`).join('')
-      : '<p class="muted">ما سجّلت جولات اليوم بعد.</p>'}
+      <div class="set-row"><span>${t('set', i + 1)}: <b>${s.weight} ${t('kg')} × ${s.reps}</b></span>
+      <button class="del" data-del="${s.at}" aria-label="${esc(t('delSet'))}">✕</button></div>`).join('')
+      : `<p class="muted">${t('noSetsToday')}</p>`}
 
-    ${prev ? `<h2 class="section">آخر مرة (${fmtDate(prev[0])})</h2>
-      ${prev[1].map((s, i) => `<div class="set-row"><span>جولة ${i + 1}: <b>${s.weight} كجم × ${s.reps}</b></span></div>`).join('')}` : ''}
+    ${prev ? `<h2 class="section">${t('lastTimeOn', fmtDate(prev[0]))}</h2>
+      ${prev[1].map((s, i) => `<div class="set-row"><span>${t('set', i + 1)}: <b>${s.weight} ${t('kg')} × ${s.reps}</b></span></div>`).join('')}` : ''}
 
-    ${history.length > 1 ? `<h2 class="section">السجل</h2>${history.slice(1).map(([k, sets]) => `
-      <div class="set-row"><span>${fmtDate(k)}</span><span class="muted">${sets.map((s) => `${s.weight}×${s.reps}`).join('، ')}</span></div>`).join('')}` : ''}
+    ${history.length > 1 ? `<h2 class="section">${t('history')}</h2>${history.slice(1).map(([k, sets]) => `
+      <div class="set-row"><span>${fmtDate(k)}</span><span class="muted">${sets.map((s) => `${s.weight}×${s.reps}`).join(lang() === 'ar' ? '، ' : ', ')}</span></div>`).join('')}` : ''}
 
-    <button class="btn danger block" id="delEx" style="margin-top:28px">حذف هذا التمرين من الجدول</button>`
+    <button class="btn danger block" id="delEx" style="margin-top:28px">${t('delEx')}</button>`
 
   document.getElementById('logBtn').onclick = () => {
     const weight = parseFloat(document.getElementById('wInput').value)
@@ -248,7 +366,7 @@ function renderExercise(dayId, exId) {
     save(); renderExercise(dayId, exId)
   }))
   document.getElementById('delEx').onclick = () => {
-    if (!confirm(`حذف «${ex.name}» من الجدول؟ سجلّه بيبقى محفوظ على جهازك.`)) return
+    if (!confirm(t('delExConfirm', ex.name))) return
     state.days[dayId].exercises = state.days[dayId].exercises.filter((e) => e.id !== exId)
     save(); go({ name: 'day', day: dayId })
   }
@@ -259,18 +377,25 @@ function renderExercise(dayId, exId) {
 async function startPlayer(ex) {
   const canvas = document.getElementById('player')
   const msg = document.getElementById('playerMsg')
+  if (!canvas || !msg) return
+  msg.innerHTML = `<span>${t('loadingMove')}</span>`
+  msg.classList.remove('hidden')
+  document.querySelectorAll('#mistakeChips .chip').forEach((c) => c.classList.toggle('on', c.dataset.mode === 'good'))
   try {
     player?.dispose()
     player = new ExercisePlayer(canvas, { data: DATA_BASE, accent: 0x03d173 })
-    const ok = await player.load(ex.catalogId, 'male', ex.shares || [])
+    const ok = await player.load(ex.catalogId, state.sex, ex.shares || [])
     if (!ok) return
     msg.classList.add('hidden')
     const playBtn = document.getElementById('playBtn')
+    playBtn.textContent = t('pause')
     playBtn.onclick = () => {
-      if (player.playing) { player.pause(); playBtn.textContent = 'تشغيل' }
-      else { player.play(); playBtn.textContent = 'إيقاف' }
+      if (player.playing) { player.pause(); playBtn.textContent = t('play') }
+      else { player.play(); playBtn.textContent = t('pause') }
     }
-    document.getElementById('speedSel').onchange = (e) => { player.speed = parseFloat(e.target.value) }
+    const speedSel = document.getElementById('speedSel')
+    player.speed = parseFloat(speedSel.value)
+    speedSel.onchange = (e) => { player.speed = parseFloat(e.target.value) }
     document.querySelectorAll('#mistakeChips .chip').forEach((chip) => (chip.onclick = () => {
       document.querySelectorAll('#mistakeChips .chip').forEach((c) => c.classList.remove('on'))
       chip.classList.add('on')
@@ -279,10 +404,13 @@ async function startPlayer(ex) {
     }))
   } catch (err) {
     console.error(err)
-    msg.innerHTML = `<span>ما قدرت الحركة تتحمّل. تأكد من الاتصال وحاول مرة ثانية.</span>
-      <button class="btn small" id="retryBtn">إعادة المحاولة</button>`
+    msg.innerHTML = `<span>${t('moveFail')}</span>
+      <button class="btn small" id="retryBtn">${t('retry')}</button>`
+    msg.classList.remove('hidden')
     document.getElementById('retryBtn').onclick = () => startPlayer(ex)
   }
 }
 
+applyChrome()
+if (!state.lang) document.getElementById('langGate').classList.remove('hidden')
 render()

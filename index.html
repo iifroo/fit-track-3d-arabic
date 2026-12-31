@@ -13,9 +13,25 @@
 <header class="topbar">
   <button id="backBtn" class="icon-btn hidden" aria-label="رجوع">→</button>
   <h1 id="pageTitle">تماريني</h1>
+  <div class="topbar-tools">
+    <div class="seg" id="sexToggle" role="group" aria-label="جسم الحركة">
+      <button data-sex="male" aria-pressed="true">رجل</button>
+      <button data-sex="female" aria-pressed="false">امرأة</button>
+    </div>
+    <button id="langBtn" class="tool-btn" aria-label="Switch to English">English</button>
+  </div>
 </header>
 <main id="app"></main>
-<footer class="foot">الحركات ثلاثية الأبعاد من مشروع <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit 3D Exercises</a> (MIT) · بياناتك محفوظة على جهازك فقط</footer>
+<footer class="foot" id="foot">الحركات ثلاثية الأبعاد من مشروع <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit 3D Exercises</a> (MIT) · بياناتك محفوظة على جهازك فقط</footer>
+
+<div id="langGate" class="lang-gate hidden" role="dialog" aria-modal="true" aria-label="اختر اللغة / Choose your language">
+  <div class="lang-card">
+    <h2>اختر اللغة</h2>
+    <p class="muted" dir="ltr">Choose your language</p>
+    <button class="btn block lang-opt" data-lang="ar">العربية</button>
+    <button class="btn block lang-opt" data-lang="en" dir="ltr">English</button>
+  </div>
+</div>
 
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="sheet">
