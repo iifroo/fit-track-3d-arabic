@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
 <title>تماريني ثلاثية الأبعاد</title>
 <meta name="description" content="تطبيق عربي بسيط لجدول التمارين مع الحركة ثلاثية الأبعاد وتسجيل الجولات والأوزان على جهازك">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,14 +12,22 @@
 </head>
 <body>
 <header class="topbar">
-  <button id="backBtn" class="icon-btn hidden" aria-label="رجوع">→</button>
-  <h1 id="pageTitle">تماريني</h1>
-  <div class="topbar-tools">
-    <div class="seg" id="sexToggle" role="group" aria-label="جسم الحركة">
-      <button data-sex="male" aria-pressed="true">رجل</button>
-      <button data-sex="female" aria-pressed="false">امرأة</button>
+  <div class="topbar-inner">
+    <button id="backBtn" class="icon-btn hidden" aria-label="رجوع">→</button>
+    <span class="brand" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>
+    </span>
+    <h1 id="pageTitle">تماريني</h1>
+    <div class="topbar-tools">
+      <div class="seg" id="sexToggle" role="group" aria-label="جسم الحركة">
+        <button data-sex="male" aria-pressed="true">رجل</button>
+        <button data-sex="female" aria-pressed="false">امرأة</button>
+      </div>
+      <button id="langBtn" class="lang-btn" aria-label="Switch to English">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+        <span id="langBtnText">English</span>
+      </button>
     </div>
-    <button id="langBtn" class="tool-btn" aria-label="Switch to English">English</button>
   </div>
 </header>
 <main id="app"></main>
@@ -26,10 +35,19 @@
 
 <div id="langGate" class="lang-gate hidden" role="dialog" aria-modal="true" aria-label="اختر اللغة / Choose your language">
   <div class="lang-card">
+    <span class="brand" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>
+    </span>
     <h2>اختر اللغة</h2>
-    <p class="muted" dir="ltr">Choose your language</p>
-    <button class="btn block lang-opt" data-lang="ar">العربية</button>
-    <button class="btn block lang-opt" data-lang="en" dir="ltr">English</button>
+    <p class="lang-sub" dir="ltr">Choose your language</p>
+    <button class="lang-opt" data-lang="ar">
+      <span class="lang-name">العربية<span class="lang-note">واجهة عربية بالكامل</span></span>
+      <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></span>
+    </button>
+    <button class="lang-opt" data-lang="en" dir="ltr">
+      <span class="lang-name">English<span class="lang-note">Full English interface</span></span>
+      <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></span>
+    </button>
   </div>
 </div>
 

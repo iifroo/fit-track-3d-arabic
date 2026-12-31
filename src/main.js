@@ -14,13 +14,16 @@ const STR = {
     male: 'رجل', female: 'امرأة', bodyLabel: 'جسم الحركة',
     footer: 'الحركات ثلاثية الأبعاد من مشروع <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit 3D Exercises</a> (MIT) · بياناتك محفوظة على جهازك فقط',
     days: { sat: 'السبت', sun: 'الأحد', mon: 'الاثنين', tue: 'الثلاثاء', wed: 'الأربعاء', thu: 'الخميس', fri: 'الجمعة' },
+    dayShort: { sat: 'سبت', sun: 'أحد', mon: 'اثنين', tue: 'ثلاثاء', wed: 'أربعاء', thu: 'خميس', fri: 'جمعة' },
+    weekTitle: 'جدول الأسبوع', weekSub: 'أيامك وتمارينك في مكان واحد، مع الحركة ثلاثية الأبعاد لكل تمرين.',
+    statWorkoutDays: 'أيام تمرين', statExercises: 'تمرين في الجدول', statRestDays: 'أيام راحة',
     today: 'اليوم', rest: 'راحة', restDay: 'يوم راحة',
     exCount: (n) => `${n} تمرين`, noExYet: 'ما فيه تمارين بعد',
     weekHint: 'اضغط أي يوم عشان تسمّيه وتضيف تمارينه.',
     dayTitleLabel: 'اسم اليوم (مثل: صدر وتراي)', dayTitlePh: 'بدون اسم',
     exercises: 'التمارين', withMove: 'مع حركة ثلاثية الأبعاد', noMove: 'بدون حركة',
     lastTime: 'آخر مرة', kg: 'كجم',
-    noExDay: 'ما أضفت تمارين لهذا اليوم بعد.', addEx: '+ إضافة تمرين',
+    noExDay: 'ما أضفت تمارين لهذا اليوم بعد.', addEx: 'إضافة تمرين',
     addExTitle: 'إضافة تمرين', exNameLabel: 'اسم التمرين عندك', exNamePh: 'مثل: بنش برس',
     searchLabel: 'ابحث عن حركته ثلاثية الأبعاد (بالإنجليزي)',
     muscleFilter: 'تصفية بالعضلة', allMuscles: 'كل العضلات',
@@ -45,13 +48,16 @@ const STR = {
     male: 'Male', female: 'Female', bodyLabel: 'Movement body',
     footer: '3D movements from the <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener">TalktoFit 3D Exercises</a> project (MIT) · Your data is stored only on your device',
     days: { sat: 'Saturday', sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday' },
+    dayShort: { sat: 'Sat', sun: 'Sun', mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri' },
+    weekTitle: 'Weekly schedule', weekSub: 'Your days and exercises in one place, with 3D movement for every exercise.',
+    statWorkoutDays: 'Workout days', statExercises: 'Exercises planned', statRestDays: 'Rest days',
     today: 'Today', rest: 'Rest', restDay: 'Rest day',
     exCount: (n) => `${n} exercise${n === 1 ? '' : 's'}`, noExYet: 'No exercises yet',
     weekHint: 'Tap any day to name it and add its exercises.',
     dayTitleLabel: 'Day name (e.g. Chest & Triceps)', dayTitlePh: 'No name',
     exercises: 'Exercises', withMove: 'With 3D movement', noMove: 'No movement',
     lastTime: 'Last time', kg: 'kg',
-    noExDay: 'You have not added exercises to this day yet.', addEx: '+ Add exercise',
+    noExDay: 'You have not added exercises to this day yet.', addEx: 'Add exercise',
     addExTitle: 'Add exercise', exNameLabel: 'Your name for the exercise', exNamePh: 'e.g. Bench press',
     searchLabel: 'Search for its 3D movement',
     muscleFilter: 'Filter by muscle', allMuscles: 'All muscles',
@@ -113,6 +119,8 @@ const langBtn = document.getElementById('langBtn')
 const sexBtns = document.querySelectorAll('[data-sex]')
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const uid = () => Math.random().toString(36).slice(2, 10)
+const CHEV = '<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></span>'
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
 
 let view = { name: 'week' }
 let player = null
@@ -131,7 +139,7 @@ function applyChrome() {
   backBtn.textContent = l === 'ar' ? '→' : '←'
   document.getElementById('modalClose').setAttribute('aria-label', t('close'))
   document.getElementById('foot').innerHTML = t('footer')
-  langBtn.textContent = l === 'ar' ? 'English' : 'العربية'
+  document.getElementById('langBtnText').textContent = l === 'ar' ? 'English' : 'العربية'
   langBtn.setAttribute('aria-label', l === 'ar' ? 'Switch to English' : 'التبديل إلى العربية')
   document.getElementById('sexToggle').setAttribute('aria-label', t('bodyLabel'))
   sexBtns.forEach((b) => {
@@ -166,6 +174,7 @@ sexBtns.forEach((b) => (b.onclick = () => {
 
 function render() {
   backBtn.classList.toggle('hidden', view.name === 'week')
+  document.body.classList.toggle('subview', view.name !== 'week')
   if (view.name === 'week') renderWeek()
   else if (view.name === 'day') renderDay(view.day)
   else renderExercise(view.day, view.exId)
@@ -174,14 +183,31 @@ function render() {
 /* ---------- الأسبوع ---------- */
 function renderWeek() {
   titleEl.textContent = t('appTitle')
-  app.innerHTML = DAY_IDS.map((id) => {
+  const workoutDays = DAY_IDS.filter((id) => !state.days[id].rest && state.days[id].exercises.length).length
+  const totalEx = DAY_IDS.reduce((n, id) => n + state.days[id].exercises.length, 0)
+  const restDays = DAY_IDS.filter((id) => state.days[id].rest).length
+  app.innerHTML = `
+    <section class="hero">
+      <h2>${t('weekTitle')}</h2>
+      <p>${t('weekSub')}</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>${workoutDays}</b><span>${t('statWorkoutDays')}</span></div>
+        <div class="hero-stat"><b>${totalEx}</b><span>${t('statExercises')}</span></div>
+        <div class="hero-stat"><b>${restDays}</b><span>${t('statRestDays')}</span></div>
+      </div>
+    </section>
+    <div class="list">` + DAY_IDS.map((id) => {
     const d = state.days[id]
     const sub = d.rest ? t('restDay') : d.exercises.length ? t('exCount', d.exercises.length) : t('noExYet')
     return `<button class="day-card ${id === TODAY ? 'today' : ''}" data-day="${id}">
-      <span class="day-name">${dayName(id)}</span>${id === TODAY ? `<span class="badge">${t('today')}</span>` : ''}${d.rest ? `<span class="badge rest">${t('rest')}</span>` : ''}
-      <div class="day-sub">${esc(d.title) || sub}${d.title ? ` · ${sub}` : ''}</div>
+      <span class="tile">${STR[lang()].dayShort[id]}</span>
+      <span class="row-main">
+        <span class="row-title"><span class="name">${dayName(id)}</span>${id === TODAY ? `<span class="badge">${t('today')}</span>` : ''}${d.rest ? `<span class="badge rest">${t('rest')}</span>` : ''}</span>
+        <span class="row-sub">${esc(d.title) || sub}${d.title ? ` · ${sub}` : ''}</span>
+      </span>
+      ${CHEV}
     </button>`
-  }).join('') + `<p class="muted" style="text-align:center">${t('weekHint')}</p>`
+  }).join('') + `</div><p class="muted week-hint">${t('weekHint')}</p>`
   app.querySelectorAll('[data-day]').forEach((el) => (el.onclick = () => go({ name: 'day', day: el.dataset.day })))
 }
 
@@ -190,16 +216,27 @@ function renderDay(dayId) {
   const d = state.days[dayId]
   titleEl.textContent = dayName(dayId) + (d.title ? ` · ${d.title}` : '')
   app.innerHTML = `
-    <label for="dayTitle">${t('dayTitleLabel')}</label>
-    <input id="dayTitle" value="${esc(d.title)}" placeholder="${esc(t('dayTitlePh'))}">
-    <div class="switch-row"><span>${t('restDay')}</span><input type="checkbox" id="dayRest" ${d.rest ? 'checked' : ''}></div>
+    <section class="panel">
+      <div class="field">
+        <label for="dayTitle">${t('dayTitleLabel')}</label>
+        <input id="dayTitle" value="${esc(d.title)}" placeholder="${esc(t('dayTitlePh'))}">
+      </div>
+      <div class="switch-row">
+        <span class="sw-text">${t('restDay')}</span>
+        <span class="switch"><input type="checkbox" id="dayRest" ${d.rest ? 'checked' : ''} aria-label="${esc(t('restDay'))}"><span class="track"></span></span>
+      </div>
+    </section>
     <h2 class="section">${t('exercises')}</h2>
-    ${d.exercises.length ? d.exercises.map((ex, i) => `
+    ${d.exercises.length ? `<div class="list">${d.exercises.map((ex, i) => `
       <button class="ex-card" data-ex="${ex.id}">
-        <span class="day-name">${i + 1}. ${esc(ex.name)}</span>
-        <div class="day-sub">${ex.catalogId ? t('withMove') : t('noMove')}${lastLogText(ex.id) ? ` · ${t('lastTime')}: ${lastLogText(ex.id)}` : ''}</div>
-      </button>`).join('') : `<div class="empty">${t('noExDay')}</div>`}
-    <button class="btn block" id="addEx">${t('addEx')}</button>`
+        <span class="tile num">${i + 1}</span>
+        <span class="row-main">
+          <span class="row-title"><span class="name">${esc(ex.name)}</span></span>
+          <span class="row-sub">${ex.catalogId ? t('withMove') : t('noMove')}${lastLogText(ex.id) ? ` · ${t('lastTime')}: ${lastLogText(ex.id)}` : ''}</span>
+        </span>
+        ${CHEV}
+      </button>`).join('')}</div>` : `<div class="empty">${t('noExDay')}</div>`}
+    <button class="btn block mt" id="addEx">${PLUS}${t('addEx')}</button>`
   document.getElementById('dayTitle').onchange = (e) => { d.title = e.target.value.trim(); save(); renderDay(dayId) }
   document.getElementById('dayRest').onchange = (e) => { d.rest = e.target.checked; save() }
   app.querySelectorAll('[data-ex]').forEach((el) => (el.onclick = () => go({ name: 'exercise', day: dayId, exId: el.dataset.ex })))
@@ -226,15 +263,23 @@ document.getElementById('modal').addEventListener('click', (e) => { if (e.target
 
 async function openAddExercise(dayId) {
   openModal(t('addExTitle'), `
-    <label for="exName">${t('exNameLabel')}</label>
-    <input id="exName" placeholder="${esc(t('exNamePh'))}">
-    <label for="exSearch">${t('searchLabel')}</label>
-    <input id="exSearch" placeholder="bench press" dir="ltr" style="text-align:left">
-    <label for="exMuscle">${t('muscleFilter')}</label>
-    <select id="exMuscle"><option value="">${t('allMuscles')}</option></select>
-    <div id="exResults" style="margin-top:14px"><p class="muted">${t('loadingCatalog')}</p></div>
-    <button class="btn block" id="exSave" disabled>${t('saveEx')}</button>
-    <button class="btn secondary block" id="exSaveNoMove">${t('saveNoMove')}</button>`)
+    <div class="field">
+      <label for="exName">${t('exNameLabel')}</label>
+      <input id="exName" placeholder="${esc(t('exNamePh'))}">
+    </div>
+    <div class="field">
+      <label for="exSearch">${t('searchLabel')}</label>
+      <input id="exSearch" type="search" placeholder="bench press" dir="ltr" style="text-align:left">
+    </div>
+    <div class="field">
+      <label for="exMuscle">${t('muscleFilter')}</label>
+      <select id="exMuscle"><option value="">${t('allMuscles')}</option></select>
+    </div>
+    <div id="exResults" class="results"><p class="muted">${t('loadingCatalog')}</p></div>
+    <div class="stack sheet-actions">
+      <button class="btn block" id="exSave" disabled>${t('saveEx')}</button>
+      <button class="btn secondary block" id="exSaveNoMove">${t('saveNoMove')}</button>
+    </div>`)
   let picked = null
   const nameInput = document.getElementById('exName')
   const saveBtn = document.getElementById('exSave')
@@ -317,7 +362,7 @@ function renderExercise(dayId, exId) {
     ${ex.catalogId ? `
     <div class="player-wrap">
       <canvas id="player"></canvas>
-      <div class="player-msg" id="playerMsg"><span>${t('loadingMove')}</span></div>
+      <div class="player-msg" id="playerMsg"><span class="spinner" aria-hidden="true"></span><span>${t('loadingMove')}</span></div>
     </div>
     <div class="controls">
       <button class="btn secondary" id="playBtn">${t('pause')}</button>
@@ -330,29 +375,31 @@ function renderExercise(dayId, exId) {
       <button class="chip on" data-mode="good">${t('goodForm')}</button>
       ${ex.mistakes.map((m, i) => `<button class="chip bad" data-mode="${i}">${t('mistake')}: ${esc(m.label)}</button>`).join('')}
     </div>` : ''}
-    <p class="muted">${t('dragHint')}</p>`
+    <p class="muted drag-hint">${t('dragHint')}</p>`
     : `<div class="empty">${t('exNoMove')}</div>`}
 
     <h2 class="section">${t('logSetTitle')}</h2>
-    <div class="row">
-      <div><label for="wInput">${t('weight')}</label><input id="wInput" type="number" inputmode="decimal" min="0" step="0.5" placeholder="60"></div>
-      <div><label for="rInput">${t('reps')}</label><input id="rInput" type="number" inputmode="numeric" min="1" step="1" placeholder="10"></div>
-    </div>
-    <button class="btn block" id="logBtn">${t('logSet', todaySets.length + 1)}</button>
+    <section class="panel">
+      <div class="row">
+        <div class="field"><label for="wInput">${t('weight')}</label><input id="wInput" type="number" inputmode="decimal" min="0" step="0.5" placeholder="60"></div>
+        <div class="field"><label for="rInput">${t('reps')}</label><input id="rInput" type="number" inputmode="numeric" min="1" step="1" placeholder="10"></div>
+      </div>
+      <button class="btn block mt" id="logBtn">${t('logSet', todaySets.length + 1)}</button>
+    </section>
 
     <h2 class="section">${t('todaySets')}</h2>
-    ${todaySets.length ? todaySets.map((s, i) => `
-      <div class="set-row"><span>${t('set', i + 1)}: <b>${s.weight} ${t('kg')} × ${s.reps}</b></span>
-      <button class="del" data-del="${s.at}" aria-label="${esc(t('delSet'))}">✕</button></div>`).join('')
+    ${todaySets.length ? `<div class="set-list">${todaySets.map((s, i) => `
+      <div class="set-row"><span class="set-no">${i + 1}</span><span class="set-val">${t('set', i + 1)} · <b>${s.weight} ${t('kg')} × ${s.reps}</b></span>
+      <button class="del" data-del="${s.at}" aria-label="${esc(t('delSet'))}">✕</button></div>`).join('')}</div>`
       : `<p class="muted">${t('noSetsToday')}</p>`}
 
     ${prev ? `<h2 class="section">${t('lastTimeOn', fmtDate(prev[0]))}</h2>
-      ${prev[1].map((s, i) => `<div class="set-row"><span>${t('set', i + 1)}: <b>${s.weight} ${t('kg')} × ${s.reps}</b></span></div>`).join('')}` : ''}
+      <div class="set-list">${prev[1].map((s, i) => `<div class="set-row"><span class="set-no">${i + 1}</span><span class="set-val">${t('set', i + 1)} · <b>${s.weight} ${t('kg')} × ${s.reps}</b></span></div>`).join('')}</div>` : ''}
 
-    ${history.length > 1 ? `<h2 class="section">${t('history')}</h2>${history.slice(1).map(([k, sets]) => `
-      <div class="set-row"><span>${fmtDate(k)}</span><span class="muted">${sets.map((s) => `${s.weight}×${s.reps}`).join(lang() === 'ar' ? '، ' : ', ')}</span></div>`).join('')}` : ''}
+    ${history.length > 1 ? `<h2 class="section">${t('history')}</h2><div class="set-list">${history.slice(1).map(([k, sets]) => `
+      <div class="set-row"><span class="set-val">${fmtDate(k)}</span><span class="muted">${sets.map((s) => `${s.weight}×${s.reps}`).join(lang() === 'ar' ? '، ' : ', ')}</span></div>`).join('')}</div>` : ''}
 
-    <button class="btn danger block" id="delEx" style="margin-top:28px">${t('delEx')}</button>`
+    <button class="btn danger block" id="delEx" style="margin-top:32px">${t('delEx')}</button>`
 
   document.getElementById('logBtn').onclick = () => {
     const weight = parseFloat(document.getElementById('wInput').value)
@@ -378,7 +425,7 @@ async function startPlayer(ex) {
   const canvas = document.getElementById('player')
   const msg = document.getElementById('playerMsg')
   if (!canvas || !msg) return
-  msg.innerHTML = `<span>${t('loadingMove')}</span>`
+  msg.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${t('loadingMove')}</span>`
   msg.classList.remove('hidden')
   document.querySelectorAll('#mistakeChips .chip').forEach((c) => c.classList.toggle('on', c.dataset.mode === 'good'))
   try {
